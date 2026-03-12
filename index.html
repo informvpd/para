@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Животные и их пища - Игра для дошкольников</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .title {
+            color: #ff6b6b;
+            font-size: 3.5rem;
+            text-shadow: 4px 4px 0 #ffd166, 8px 8px 0 rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #06d6a0;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0 #fff;
+        }
+
+        .top-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 18px 35px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        }
+
+        .button:active {
+            transform: translateY(-2px);
+        }
+
+        .instructions-btn {
+            background: linear-gradient(135deg, #118ab2 0%, #4cc9f0 100%);
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+            border: 4px solid #a2d2ff;
+        }
+
+        .hint-btn {
+            background: linear-gradient(135deg, #06d6a0 0%, #4caf50 100%);
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+            border: 4px solid #c8f5e9;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff0000 100%);
+            color: #ffffff;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+            border: 4px solid #ffd166;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .card-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 8px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .card-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .animals-section {
+            border-color: #4cc9f0;
+            background: linear-gradient(135deg, #a2d2ff 0%, #bde0fe 100%);
+        }
+
+        .food-section {
+            border-color: #ff85a2;
+            background: linear-gradient(135deg, #ff85a2 0%, #ffc8dd 100%);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .cards-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .card {
+            width: 140px;
+            height: 180px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            padding: 15px;
+            border: 5px solid transparent;
+            user-select: none;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .card.dragging {
+            opacity: 0.9;
+            transform: scale(1.1);
+            z-index: 1000;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card.correct {
+            animation: fadeOut 0.5s ease forwards;
+        }
+
+        .card.incorrect {
+            animation: redPulse 0.5s ease;
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 2px rgba(0,0,0,0.1));
+        }
+
+        .card-label {
+            font-size: 1.2rem;
+            color: #333;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 10px;
+        }
+
+        .animal-card {
+            border-color: #4cc9f0;
+            background: linear-gradient(135deg, #a2d2ff, #bde0fe);
+        }
+
+        .food-card {
+            border-color: #ff85a2;
+            background: linear-gradient(135deg, #ff85a2, #ffc8dd);
+        }
+
+        .completed-pairs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .completed-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(6, 214, 160, 0.2);
+            padding: 12px 20px;
+            border-radius: 15px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .pair-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .pair-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #118ab2;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0);
+                visibility: hidden;
+            }
+        }
+
+        @keyframes redPulse {
+            0%, 100% {
+                background: #ffd1d1;
+                border-color: #ff6b6b;
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            50% {
+                background: #ffaaaa;
+                border-color: #ff0000;
+                box-shadow: 0 0 20px 10px rgba(255, 107, 107, 0.4);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 6px solid #ffafcc;
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        .modal h3 {
+            color: #ff6b6b;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-list {
+            display: grid;
+            gap: 15px;
+            list-style-type: none;
+            margin-bottom: 25px;
+        }
+
+        .modal-list li {
+            background: #ffd166;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-list li::before {
+            content: "🐾";
+            font-size: 1.5rem;
+        }
+
+        .close-modal-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #118ab2 0%, #4cc9f0 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .close-modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .celebration-content {
+            text-align: center;
+            background: linear-gradient(135deg, #ffd166, #06d6a0, #118ab2, #ff6b6b);
+            padding: 50px;
+            border-radius: 40px;
+            animation: rainbow 3s infinite linear;
+        }
+
+        .celebration h2 {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .celebration p {
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+        }
+
+        .celebration-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #118ab2 0%, #4cc9f0 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .celebration-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .subtitle { font-size: 1.4rem; }
+            .card { width: 120px; height: 160px; }
+            .card-icon { width: 60px; height: 60px; }
+            .button { padding: 15px 25px; font-size: 1.2rem; }
+            .top-controls { flex-direction: column; align-items: center; }
+            .modal { padding: 20px; }
+            .modal h3 { font-size: 1.8rem; }
+            .modal-list li { font-size: 1.1rem; padding: 12px 15px; }
+            .celebration-content { padding: 30px; }
+            .celebration h2 { font-size: 2.5rem; }
+            .celebration p { font-size: 1.5rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">🐾 Животные и их пища 🍎</h1>
+        <p class="subtitle">Покорми животных - перетащи еду к правильному животному!</p>
+        
+        <div class="top-controls">
+            <button class="button instructions-btn" onclick="showInstructions()">
+                Как играть
+            </button>
+            <button class="button hint-btn" onclick="showHint()">
+                Подсказка
+            </button>
+            <button class="button reset-btn" onclick="resetGame()">
+                Новая игра
+            </button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="cards-grid">
+            <div class="card-section animals-section">
+                <h2 class="section-title">🦁 Животные 🐰</h2>
+                <div class="cards-wrapper" id="animals-container">
+                    <!-- Карточки животных будут добавлены через JS -->
+                </div>
+            </div>
+
+            <div class="card-section food-section">
+                <h2 class="section-title">🍎 Еда 🥕</h2>
+                <div class="cards-wrapper" id="food-container">
+                    <!-- Карточки еды будут добавлены через JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="completed-pairs" id="completed-pairs">
+            <!-- Здесь будут появляться правильные пары -->
+        </div>
+    </div>
+
+    <!-- Модальное окно с инструкциями -->
+    <div class="modal-overlay" id="instructions-modal">
+        <div class="modal">
+            <h3>🎯 Как играть:</h3>
+            <ul class="modal-list">
+                <li>Перетащи карточку с едой на карточку с животным</li>
+                <li>Если пара правильная — они исчезнут!</li>
+                <li>Если неправильная — карточки вернутся на место</li>
+                <li>Найди все пары чтобы победить!</li>
+            </ul>
+            <button class="close-modal-btn" onclick="hideInstructions()">Понятно!</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div class="celebration-content">
+            <h2>🎉 УРА! 🎉</h2>
+            <p>Ты накормил всех животных!</p>
+            <p style="font-size: 1.5rem; margin-top: 20px;">Молодец! 🏆</p>
+            <button class="celebration-btn" onclick="resetGame()">
+                Начать заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Игровые данные - все возможные пары
+        const allPairs = [
+            { animal: "Корова", food: "Трава", animalIcon: "🐄", foodIcon: "🌿" },
+            { animal: "Лев", food: "Мясо", animalIcon: "🦁", foodIcon: "🥩" },
+            { animal: "Пчела", food: "Мёд", animalIcon: "🐝", foodIcon: "🍯" },
+            { animal: "Белка", food: "Орех", animalIcon: "🐿️", foodIcon: "🥜" },
+            { animal: "Кошка", food: "Молоко", animalIcon: "🐱", foodIcon: "🥛" },
+            { animal: "Обезьяна", food: "Банан", animalIcon: "🐵", foodIcon: "🍌" },
+            { animal: "Панда", food: "Бамбук", animalIcon: "🐼", foodIcon: "🎍" },
+            { animal: "Кролик", food: "Морковь", animalIcon: "🐰", foodIcon: "🥕" },
+            // Новые пары
+            { animal: "Ёжик", food: "Гриб", animalIcon: "🦔", foodIcon: "🍄" },
+            { animal: "Пингвин", food: "Рыба", animalIcon: "🐧", foodIcon: "🐟" },
+            { animal: "Медведь", food: "Ягоды", animalIcon: "🐻", foodIcon: "🍓" },
+            { animal: "Мышь", food: "Сыр", animalIcon: "🐭", foodIcon: "🧀" }
+        ];
+
+        let currentPairs = [];
+        let foundPairs = 0;
+        let draggingCard = null;
+
+        // Выбрать 6 случайных пар для игры
+        function selectRandomPairs() {
+            // Перемешиваем все пары
+            const shuffledAllPairs = [...allPairs].sort(() => Math.random() - 0.5);
+            // Выбираем первые 6 пар
+            return shuffledAllPairs.slice(0, 6);
+        }
+
+        // Инициализация игры
+        function initGame() {
+            const animalsContainer = document.getElementById('animals-container');
+            const foodContainer = document.getElementById('food-container');
+            const completedPairsContainer = document.getElementById('completed-pairs');
+            
+            // Очищаем контейнеры
+            animalsContainer.innerHTML = '';
+            foodContainer.innerHTML = '';
+            completedPairsContainer.innerHTML = '';
+            
+            // Сбрасываем счет
+            foundPairs = 0;
+            draggingCard = null;
+            
+            // Выбираем 6 случайных пар для игры
+            currentPairs = selectRandomPairs();
+            
+            // Создаем массивы карточек
+            const animalCards = [];
+            const foodCards = [];
+            
+            currentPairs.forEach(pair => {
+                const animalCard = createCard('animal', pair.animal, pair.animalIcon);
+                animalCards.push(animalCard);
+                
+                const foodCard = createCard('food', pair.food, pair.foodIcon);
+                foodCards.push(foodCard);
+            });
+            
+            // Перемешиваем карточки животных
+            const shuffledAnimalCards = [...animalCards].sort(() => Math.random() - 0.5);
+            shuffledAnimalCards.forEach(card => animalsContainer.appendChild(card));
+            
+            // Перемешиваем карточки еды
+            const shuffledFoodCards = [...foodCards].sort(() => Math.random() - 0.5);
+            shuffledFoodCards.forEach(card => foodContainer.appendChild(card));
+        }
+
+        // Создание карточки
+        function createCard(type, label, icon) {
+            const card = document.createElement('div');
+            card.className = `card ${type}-card`;
+            card.dataset.type = type;
+            card.dataset.label = label;
+            card.dataset.icon = icon;
+            
+            card.innerHTML = `
+                <div class="card-icon" style="font-size: 60px; text-align: center;">${icon}</div>
+                <div class="card-label">${label}</div>
+            `;
+            
+            // Добавляем обработчики событий для перетаскивания
+            if (type === 'food') {
+                card.draggable = true;
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragend', handleDragEnd);
+            } else {
+                card.addEventListener('dragover', handleDragOver);
+                card.addEventListener('drop', handleDrop);
+            }
+            
+            return card;
+        }
+
+        // Обработчики событий перетаскивания
+        function handleDragStart(e) {
+            draggingCard = this;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.dataset.label);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggingCard = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (!draggingCard || this.dataset.type !== 'animal') return;
+            
+            // Проверяем, не является ли карточка животного уже "занятой" (correct)
+            if (this.classList.contains('correct')) return;
+            
+            // Проверяем, не является ли карточка еды уже "занятой" (correct)
+            if (draggingCard.classList.contains('correct')) return;
+            
+            const animal = this.dataset.label;
+            const animalIcon = this.dataset.icon;
+            const food = draggingCard.dataset.label;
+            const foodIcon = draggingCard.dataset.icon;
+            
+            // Проверяем, является ли пара правильной
+            const isCorrect = currentPairs.some(pair => 
+                pair.animal === animal && pair.food === food
+            );
+            
+            if (isCorrect) {
+                // Удаляем класс incorrect, если он есть (на случай, если была неправильная попытка ранее)
+                this.classList.remove('incorrect');
+                draggingCard.classList.remove('incorrect');
+                
+                // Помечаем обе карточки как "correct" до их исчезновения
+                this.classList.add('correct');
+                draggingCard.classList.add('correct');
+                
+                // Добавляем найденную пару в список после анимации
+                setTimeout(() => {
+                    addCompletedPair(animal, animalIcon, food, foodIcon);
+                    
+                    // Обновляем счет
+                    foundPairs++;
+                    
+                    // Проверяем завершение игры
+                    if (foundPairs === currentPairs.length) {
+                        showCelebration();
+                    }
+                }, 500);
+            } else {
+                // Неправильная пара - оба элемента подсвечиваются красным
+                this.classList.add('incorrect');
+                draggingCard.classList.add('incorrect');
+                
+                // Через 1 секунду снимаем выделение
+                setTimeout(() => {
+                    this.classList.remove('incorrect');
+                    draggingCard.classList.remove('incorrect');
+                }, 1000);
+            }
+        }
+
+        // Добавление найденной пары в список
+        function addCompletedPair(animal, animalIcon, food, foodIcon) {
+            const container = document.getElementById('completed-pairs');
+            
+            const pairElement = document.createElement('div');
+            pairElement.className = 'completed-pair';
+            pairElement.innerHTML = `
+                <span class="pair-icon" style="font-size: 30px;">${animalIcon}</span>
+                <span class="pair-text">${animal}</span>
+                <span style="font-size: 20px;">+</span>
+                <span class="pair-icon" style="font-size: 30px;">${foodIcon}</span>
+                <span class="pair-text">${food}</span>
+            `;
+            
+            container.appendChild(pairElement);
+        }
+
+        // Сброс игры
+        function resetGame() {
+            foundPairs = 0;
+            draggingCard = null;
+            
+            document.getElementById('completed-pairs').innerHTML = '';
+            document.getElementById('celebration').style.display = 'none';
+            
+            // Убираем все классы анимаций и возвращаем карточки в исходное состояние
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => {
+                card.classList.remove('correct', 'incorrect');
+                card.style.opacity = '1';
+                card.style.transform = 'scale(1)';
+                card.style.visibility = 'visible';
+            });
+            
+            initGame();
+        }
+
+        // Показать подсказку
+        function showHint() {
+            const animalCards = document.querySelectorAll('.animal-card:not(.correct)');
+            const foodCards = document.querySelectorAll('.food-card:not(.correct)');
+            
+            if (animalCards.length === 0 || foodCards.length === 0) return;
+            
+            // Находим правильную пару среди оставшихся карточек
+            let foundPair = null;
+            
+            animalCards.forEach(animalCard => {
+                foodCards.forEach(foodCard => {
+                    if (!foundPair) {
+                        const animal = animalCard.dataset.label;
+                        const food = foodCard.dataset.label;
+                        
+                        if (currentPairs.some(pair => pair.animal === animal && pair.food === food)) {
+                            foundPair = { animalCard, foodCard };
+                        }
+                    }
+                });
+            });
+            
+            if (foundPair) {
+                // Подсвечиваем подсказку
+                foundPair.animalCard.style.boxShadow = '0 0 30px 15px gold';
+                foundPair.foodCard.style.boxShadow = '0 0 30px 15px gold';
+                
+                // Убираем подсветку через 2 секунды
+                setTimeout(() => {
+                    foundPair.animalCard.style.boxShadow = '';
+                    foundPair.foodCard.style.boxShadow = '';
+                }, 2000);
+            }
+        }
+
+        // Показать инструкции
+        function showInstructions() {
+            document.getElementById('instructions-modal').classList.add('visible');
+        }
+
+        // Скрыть инструкции
+        function hideInstructions() {
+            document.getElementById('instructions-modal').classList.remove('visible');
+        }
+
+        // Показать поздравление
+        function showCelebration() {
+            setTimeout(() => {
+                document.getElementById('celebration').style.display = 'flex';
+            }, 1000);
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // Добавляем звуковые эффекты
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Модифицируем функции для воспроизведения звуков
+        const originalHandleDrop = handleDrop;
+        handleDrop = function(e) {
+            originalHandleDrop.call(this, e);
+            
+            const animal = this.dataset.label;
+            const food = draggingCard.dataset.label;
+            const isCorrect = currentPairs.some(pair => 
+                pair.animal === animal && pair.food === food
+            );
+            
+            if (isCorrect) {
+                // Приятный звук для правильного ответа
+                playSound(523.25, 0.5); // До
+                setTimeout(() => playSound(659.25, 0.5), 100); // Ми
+                setTimeout(() => playSound(783.99, 0.5), 200); // Соль
+            } else {
+                // Немного неприятный звук для неправильного
+                playSound(220, 0.3);
+                setTimeout(() => playSound(207.65, 0.3), 100);
+            }
+        };
+
+        const originalShowCelebration = showCelebration;
+        showCelebration = function() {
+            originalShowCelebration();
+            // Победный салют
+            setTimeout(() => playSound(1046.50, 0.2), 0);
+            setTimeout(() => playSound(1174.66, 0.2), 100);
+            setTimeout(() => playSound(1318.51, 0.2), 200);
+            setTimeout(() => playSound(1567.98, 0.2), 300);
+            setTimeout(() => playSound(1760.00, 0.5), 400);
+        };
+    </script>
+</body>
+</html>
